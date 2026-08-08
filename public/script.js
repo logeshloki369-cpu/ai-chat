@@ -12,18 +12,23 @@ const chatLog = document.getElementById("chatLog");
 
 const logoutButton = document.getElementById("logoutButton");
 
-let userId = localStorage.getItem("userId");
-
-if (!userId) {
-    userId = crypto.randomUUID();
-    localStorage.setItem("userId", userId);
-}
-
 let userName = localStorage.getItem("userName");
 
-function showNameScreen() {
-    nameScreen.style.display = "flex";
-    chatScreen.style.display = "none";
+function getChatKey() {
+    return "chatHistory_" + userName;
+}
+
+function getHistory() {
+    return JSON.parse(
+        localStorage.getItem(getChatKey()) || "[]"
+    );
+}
+
+function saveHistory(history) {
+    localStorage.setItem(
+        getChatKey(),
+        JSON.stringify(history)
+    );
 }
 
 function openChat() {
@@ -54,7 +59,7 @@ function saveName() {
 
 continueButton.addEventListener("click", saveName);
 
-nameInput.addEventListener("keydown", function (event) {
+nameInput.addEventListener("keydown", function(event) {
     if (event.key === "Enter") {
         event.preventDefault();
         saveName();
@@ -64,11 +69,10 @@ nameInput.addEventListener("keydown", function (event) {
 function displayMessage(sender, text, name) {
     const messageDiv = document.createElement("div");
 
-    if (sender === "user") {
-        messageDiv.className = "message userMessage";
-    } else {
-        messageDiv.className = "message aiMessage";
-    }
+    messageDiv.className =
+        sender === "user"
+            ? "message userMessage"
+            : "message aiMessage";
 
     if (name) {
         const nameDiv = document.createElement("strong");
@@ -92,7 +96,21 @@ async function sendMessage() {
         return;
     }
 
-    displayMessage("user", message, userName);
+    displayMessage(
+        "user",
+        message,
+        userName
+    );
+
+    const history = getHistory();
+
+    history.push({
+        sender: "user",
+        text: message,
+        name: userName
+    });
+
+    saveHistory(history);
 
     messageInput.value = "";
     sendButton.disabled = true;
@@ -105,26 +123,38 @@ async function sendMessage() {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                message: message,
-                userName: userName,
-                userId: userId
+                message: message
             })
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error || "Request failed");
+            throw new Error(data.error);
         }
-
-        displayMessage("ai", data.response, "AI");
-
-    } catch (error) {
-        console.error("Chat error:", error);
 
         displayMessage(
             "ai",
-            "Sorry, AI is unavailable. Please try again.",
+            data.response,
+            "AI"
+        );
+
+        const updatedHistory = getHistory();
+
+        updatedHistory.push({
+            sender: "ai",
+            text: data.response,
+            name: "AI"
+        });
+
+        saveHistory(updatedHistory);
+
+    } catch (error) {
+        console.error(error);
+
+        displayMessage(
+            "ai",
+            "AI unavailable. Please try again.",
             "AI"
         );
     }
@@ -134,63 +164,48 @@ async function sendMessage() {
     messageInput.focus();
 }
 
-sendButton.addEventListener("click", sendMessage);
+sendButton.addEventListener(
+    "click",
+    sendMessage
+);
 
-messageInput.addEventListener("keydown", function (event) {
-    if (event.key === "Enter") {
-        event.preventDefault();
-        sendMessage();
-    }
-});
-
-async function loadHistory() {
-    try {
-        const response = await fetch(
-            "/api/history?userId=" + encodeURIComponent(userId)
-        );
-
-        if (!response.ok) {
-            throw new Error("Could not load history");
+messageInput.addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            sendMessage();
         }
-
-        const messages = await response.json();
-
-        chatLog.innerHTML = "";
-
-        messages.forEach(function (msg) {
-            displayMessage(
-                "user",
-                msg.message,
-                msg.user_name
-            );
-
-            displayMessage(
-                "ai",
-                msg.reply,
-                "AI"
-            );
-        });
-
-    } catch (error) {
-        console.error("History error:", error);
     }
+);
+
+function loadHistory() {
+    chatLog.innerHTML = "";
+
+    const history = getHistory();
+
+    history.forEach(function(item) {
+        displayMessage(
+            item.sender,
+            item.text,
+            item.name
+        );
+    });
 }
 
-logoutButton.addEventListener("click", function () {
-    const confirmed = confirm("Are you sure you want to logout?");
+logoutButton.addEventListener(
+    "click",
+    function() {
 
-    if (!confirmed) {
-        return;
+        localStorage.removeItem("userName");
+
+        window.location.reload();
     }
-
-    localStorage.removeItem("userName");
-    localStorage.removeItem("userId");
-
-    window.location.reload();
-});
+);
 
 if (userName) {
     openChat();
 } else {
-    showNameScreen();
+    nameScreen.style.display = "flex";
+    chatScreen.style.display = "none";
 }
