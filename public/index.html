@@ -1,5 +1,7 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +13,10 @@
 
 <body>
 
-    <!-- Name Screen -->
+    <!-- ============================= -->
+    <!-- NAME SCREEN -->
+    <!-- ============================= -->
+
     <div id="nameScreen" class="nameScreen">
 
         <div class="nameBox">
@@ -36,15 +41,44 @@
     </div>
 
 
-    <!-- Chat Screen -->
-    <div id="chatScreen" class="container" style="display: none;">
+    <!-- ============================= -->
+    <!-- CHAT SCREEN -->
+    <!-- ============================= -->
+
+    <div
+        id="chatScreen"
+        class="container"
+        style="display: none;"
+    >
 
         <header>
-            <h1>Our AI 🤖</h1>
-            <p id="welcomeText"></p>
+
+            <div class="headerTop">
+
+                <div>
+                    <h1>Our AI 🤖</h1>
+
+                    <p id="welcomeText"></p>
+                </div>
+
+                <button
+                    id="logoutButton"
+                    type="button"
+                >
+                    Logout
+                </button>
+
+            </div>
+
         </header>
 
+
+        <!-- CHAT MESSAGES -->
+
         <div id="chatLog"></div>
+
+
+        <!-- MESSAGE INPUT -->
 
         <div class="inputArea">
 
@@ -55,7 +89,10 @@
                 autocomplete="off"
             >
 
-            <button id="sendButton">
+            <button
+                id="sendButton"
+                type="button"
+            >
                 Send
             </button>
 
@@ -63,7 +100,12 @@
 
     </div>
 
+
+    <!-- JAVASCRIPT -->
+
     <script src="script.js"></script>
 
 </body>
+
 </html>
+```

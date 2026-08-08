@@ -1,3 +1,4 @@
+```javascript
 const nameScreen = document.getElementById("nameScreen");
 const chatScreen = document.getElementById("chatScreen");
 
@@ -10,24 +11,51 @@ const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 const chatLog = document.getElementById("chatLog");
 
+const logoutButton = document.getElementById("logoutButton");
+
+
+// =================================
+// USER ID
+// =================================
+
+let userId = localStorage.getItem("userId");
+
+if (!userId) {
+    userId = crypto.randomUUID();
+    localStorage.setItem("userId", userId);
+}
+
+
+// =================================
+// USER NAME
+// =================================
+
 let userName = localStorage.getItem("userName");
 
 
-// -------------------------
-// NAME SCREEN
-// -------------------------
+// =================================
+// OPEN CHAT
+// =================================
 
 function openChat() {
+
     nameScreen.style.display = "none";
     chatScreen.style.display = "flex";
 
     welcomeText.textContent = `Hi ${userName} 👋`;
 
     loadHistory();
+
     messageInput.focus();
 }
 
+
+// =================================
+// SAVE NAME
+// =================================
+
 function saveName() {
+
     const name = nameInput.value.trim();
 
     if (!name) {
@@ -42,21 +70,29 @@ function saveName() {
     openChat();
 }
 
+
 continueButton.addEventListener("click", saveName);
 
+
 nameInput.addEventListener("keydown", (event) => {
+
     if (event.key === "Enter") {
+
         event.preventDefault();
+
         saveName();
+
     }
+
 });
 
 
-// -------------------------
-// CHAT
-// -------------------------
+// =================================
+// DISPLAY MESSAGE
+// =================================
 
 function displayMessage(sender, text, name = "") {
+
     const messageDiv = document.createElement("div");
 
     messageDiv.className =
@@ -64,13 +100,20 @@ function displayMessage(sender, text, name = "") {
             ? "message userMessage"
             : "message aiMessage";
 
+
     if (name) {
+
         const nameDiv = document.createElement("strong");
+
         nameDiv.textContent = name;
+
         messageDiv.appendChild(nameDiv);
+
     }
 
+
     const textDiv = document.createElement("div");
+
     textDiv.textContent = text;
 
     messageDiv.appendChild(textDiv);
@@ -78,26 +121,41 @@ function displayMessage(sender, text, name = "") {
     chatLog.appendChild(messageDiv);
 
     chatLog.scrollTop = chatLog.scrollHeight;
+
 }
 
 
+// =================================
+// SEND MESSAGE
+// =================================
+
 async function sendMessage() {
+
     const message = messageInput.value.trim();
 
     if (!message || sendButton.disabled) {
         return;
     }
 
-    displayMessage("user", message, userName);
+
+    displayMessage(
+        "user",
+        message,
+        userName
+    );
+
 
     messageInput.value = "";
 
     sendButton.disabled = true;
+
     sendButton.textContent = "Thinking...";
+
 
     try {
 
         const response = await fetch("/api/chat", {
+
             method: "POST",
 
             headers: {
@@ -105,18 +163,36 @@ async function sendMessage() {
             },
 
             body: JSON.stringify({
+
                 message: message,
-                userName: userName
+
+                userName: userName,
+
+                userId: userId
+
             })
+
         });
+
 
         const data = await response.json();
 
+
         if (!response.ok) {
-            throw new Error(data.error || "Request failed");
+
+            throw new Error(
+                data.error || "Request failed"
+            );
+
         }
 
-        displayMessage("ai", data.response, "AI");
+
+        displayMessage(
+            "ai",
+            data.response,
+            "AI"
+        );
+
 
     } catch (error) {
 
@@ -128,18 +204,31 @@ async function sendMessage() {
             "AI"
         );
 
-    } finally {
-
-        sendButton.disabled = false;
-        sendButton.textContent = "Send";
-        messageInput.focus();
-
     }
+
+
+    sendButton.disabled = false;
+
+    sendButton.textContent = "Send";
+
+    messageInput.focus();
+
 }
 
 
-sendButton.addEventListener("click", sendMessage);
+// =================================
+// SEND BUTTON
+// =================================
 
+sendButton.addEventListener(
+    "click",
+    sendMessage
+);
+
+
+// =================================
+// ENTER TO SEND
+// =================================
 
 messageInput.addEventListener("keydown", (event) => {
 
@@ -154,23 +243,32 @@ messageInput.addEventListener("keydown", (event) => {
 });
 
 
-// -------------------------
-// LOAD SHARED HISTORY
-// -------------------------
+// =================================
+// LOAD PRIVATE HISTORY
+// =================================
 
 async function loadHistory() {
 
     try {
 
-        const response = await fetch("/api/history");
+        const response = await fetch(
+            `/api/history?userId=${encodeURIComponent(userId)}`
+        );
+
 
         if (!response.ok) {
-            throw new Error("Could not load history");
+
+            throw new Error(
+                "Could not load history"
+            );
+
         }
+
 
         const messages = await response.json();
 
         chatLog.innerHTML = "";
+
 
         messages.forEach((msg) => {
 
@@ -180,6 +278,7 @@ async function loadHistory() {
                 msg.user_name
             );
 
+
             displayMessage(
                 "ai",
                 msg.reply,
@@ -188,17 +287,48 @@ async function loadHistory() {
 
         });
 
+
     } catch (error) {
 
-        console.error("History error:", error);
+        console.error(
+            "History error:",
+            error
+        );
 
     }
+
 }
 
 
-// -------------------------
+// =================================
+// LOGOUT
+// =================================
+
+logoutButton.addEventListener("click", () => {
+
+    const confirmLogout = confirm(
+        "Are you sure you want to logout?"
+    );
+
+
+    if (!confirmLogout) {
+        return;
+    }
+
+
+    localStorage.removeItem("userName");
+
+    localStorage.removeItem("userId");
+
+
+    window.location.reload();
+
+});
+
+
+// =================================
 // START
-// -------------------------
+// =================================
 
 if (userName) {
 
@@ -207,6 +337,8 @@ if (userName) {
 } else {
 
     nameScreen.style.display = "flex";
+
     chatScreen.style.display = "none";
 
 }
+```
