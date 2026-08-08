@@ -42,7 +42,7 @@ function openChat() {
     nameScreen.style.display = "none";
     chatScreen.style.display = "flex";
 
-    welcomeText.textContent = `Hi ${userName} 👋`;
+    welcomeText.textContent = "Hi " + userName;
 
     loadHistory();
 
