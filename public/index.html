@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Our AI 🤖</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Name Screen -->
+    <div id="nameScreen" class="nameScreen">
+
+        <div class="nameBox">
+
+            <h1>Our AI 🤖</h1>
+
+            <p>What's your name?</p>
+
+            <input
+                type="text"
+                id="nameInput"
+                placeholder="Enter your name"
+                autocomplete="off"
+            >
+
+            <button id="continueButton">
+                Continue
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- Chat Screen -->
+    <div id="chatScreen" class="container" style="display: none;">
+
+        <header>
+            <h1>Our AI 🤖</h1>
+            <p id="welcomeText"></p>
+        </header>
+
+        <div id="chatLog"></div>
+
+        <div class="inputArea">
+
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Message AI..."
+                autocomplete="off"
+            >
+
+            <button id="sendButton">
+                Send
+            </button>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
